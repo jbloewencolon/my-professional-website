@@ -4,10 +4,12 @@ const { useState, useEffect, useRef } = React;
 const COLIBRI_URL = "https://alcolibri.com/";
 const BIO_PACK_URL = "/bio-and-headshot-pack-jordan-loewen-colon.md";
 const ROUTES = globalThis.SITE_ROUTES || [];
-const VALID_PAGES = globalThis.SITE_VALID_PAGES || [];
-const PAGE_TITLES = globalThis.SITE_PAGE_TITLES || {};
+const PAGE_FROM_PATH = globalThis.SITE_PAGE_FROM_PATH || (() => "home");
 const SITE_TEXT = globalThis.SITE_TEXT || { main: {}, pages: {} };
 const MAIN_TEXT = SITE_TEXT.main;
+const EMAIL = MAIN_TEXT.email;
+const CALENDLY_URL = MAIN_TEXT.calendlyUrl;
+const CALENDLY_LABEL = String(CALENDLY_URL).replace(/^https:\/\//, "");
 const PAGE_COPY = SITE_TEXT.pages;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -105,7 +107,7 @@ function MarginNote({ tag, children }) {
 // Header / Nav
 // ─────────────────────────────────────────────────────────────────────────────
 
-function Header({ page, setPage, t }) {
+function Header({ page, t }) {
   const [navOpen, setNavOpen] = useState(false);
 
   const groupedPages = ROUTES
@@ -120,15 +122,25 @@ function Header({ page, setPage, t }) {
     if (k === "work" && page.startsWith("work")) return true;
     return false;
   };
-  const go = (k, e) => { e.preventDefault(); setPage(k); setNavOpen(false); };
+  const toggleRef = useRef(null);
+  // Escape closes the open menu and returns focus to its toggle.
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") { setNavOpen(false); toggleRef.current && toggleRef.current.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [navOpen]);
   return (
     <React.Fragment>
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <header className="site-header">
-        <a className="wordmark" href="/" aria-label="Jordan Loewen-Colón home" onClick={(e) => go("home", e)}>
+        <a className="wordmark" href="/" aria-label="JLC — Jordan Loewen-Colón, home">
           <span className="wm-first">JLC</span>
         </a>
         <button type="button"
+                ref={toggleRef}
                 className="nav-toggle"
                 aria-label={navOpen ? "Close navigation" : "Open navigation"}
                 aria-expanded={navOpen}
@@ -141,8 +153,7 @@ function Header({ page, setPage, t }) {
           {pages.map(([k, label]) => (
             <a key={k} href={k === "home" ? "/" : "/" + k}
                className={"nav-link " + (sectionMatch(k) ? "is-active" : "")}
-               aria-current={sectionMatch(k) ? "page" : undefined}
-               onClick={(e) => go(k, e)}>
+               aria-current={sectionMatch(k) ? "page" : undefined}>
               {label}
             </a>
           ))}
@@ -158,7 +169,7 @@ function Header({ page, setPage, t }) {
 // Home
 // ─────────────────────────────────────────────────────────────────────────────
 
-function Home({ setPage, t }) {
+function Home({ t }) {
   const epigraphRef = useRef(null);
   const copy = PAGE_COPY.home || {};
   useEffect(() => {
@@ -204,7 +215,7 @@ function Home({ setPage, t }) {
       <Band variant="ink-lifted" className="home-portrait-band">
         <picture>
           <img
-            src="images/home-banner-panel.webp"
+            src="/images/home-banner-panel.webp"
             alt=""
             className="home-pb-img"
             width="1600"
@@ -227,8 +238,7 @@ function Home({ setPage, t }) {
                   <li key={i} className="hr-item">
                     <a href={item.href}
                        target={item.external ? "_blank" : undefined}
-                       rel={item.external ? "noopener" : undefined}
-                       onClick={item.page ? (e) => { e.preventDefault(); setPage(item.page); } : undefined}>
+                       rel={item.external ? "noopener" : undefined}>
                       <span className="hr-kind">{item.kind}</span>
                       <span className="hr-venue">· {item.venue}</span>
                       <span className="hr-date">{item.date}</span>
@@ -238,16 +248,13 @@ function Home({ setPage, t }) {
                 ))}
               </ul>
               <nav className="hr-deeper" aria-label="Deeper into the work">
-                <a className="quiet-link" href="/work/publications"
-                   onClick={(e) => { e.preventDefault(); setPage("work/publications"); }}>
+                <a className="quiet-link" href="/work/publications">
                   All writing &amp; talks →
                 </a>
-                <a className="quiet-link" href="/work/projects"
-                   onClick={(e) => { e.preventDefault(); setPage("work/projects"); }}>
+                <a className="quiet-link" href="/work/projects">
                   All projects →
                 </a>
-                <a className="quiet-link" href="/work/press"
-                   onClick={(e) => { e.preventDefault(); setPage("work/press"); }}>
+                <a className="quiet-link" href="/work/press">
                   All press →
                 </a>
               </nav>
@@ -261,8 +268,8 @@ function Home({ setPage, t }) {
               </h2>
               <p className="lead">
                 Advisory, consulting, booking, press. The fastest way is to{" "}
-                <a className="inline-link" href="https://calendly.com/j-l-c" target="_blank" rel="noopener noreferrer">put fifteen minutes on the calendar</a>{" "}
-                or write to <a className="inline-link" href="mailto:jbl6@queensu.ca">jbl6@queensu.ca</a>.
+                <a className="inline-link" href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">put fifteen minutes on the calendar</a>{" "}
+                or write to <a className="inline-link" href={"mailto:" + EMAIL}>{EMAIL}</a>.
               </p>
             </section>
           </Body>
@@ -301,7 +308,7 @@ function About({ t }) {
       <Band variant="ink-lifted" className="about-portrait-band">
         <div className="apb-grid">
           <figure className="apb-figure">
-            <img src="images/portrait-window.webp" alt="Jordan Loewen-Colón, seated at a wooden table in front of a large industrial window." width="1272" height="1272" decoding="async" fetchpriority="high" />
+            <img src="/images/portrait-window.webp" alt="Jordan Loewen-Colón, seated at a wooden table in front of a large industrial window." width="1272" height="1272" decoding="async" fetchpriority="high" />
             <figcaption>Toronto, 2025. Photograph by Dan Campo.</figcaption>
           </figure>
           <div className="apb-text">
@@ -546,13 +553,13 @@ function Speaking({ t }) {
                 </p>
                 <a
                   className="cal-cta"
-                  href="https://calendly.com/j-l-c"
+                  href={CALENDLY_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Open Calendly <span className="ext">↗</span>
                 </a>
-                <div className="cal-foot">calendly.com/j-l-c</div>
+                <div className="cal-foot">{CALENDLY_LABEL}</div>
               </div>
             </div>
           </Body>
@@ -579,7 +586,7 @@ function Contact({ t }) {
             <dl className="contact-dl">
               <div>
                 <dt>Email</dt>
-                <dd><a className="inline-link" href="mailto:jbl6@queensu.ca">jbl6@queensu.ca</a></dd>
+                <dd><a className="inline-link" href={"mailto:" + EMAIL}>{EMAIL}</a></dd>
               </div>
               <div>
                 <dt>LinkedIn</dt>
@@ -587,7 +594,7 @@ function Contact({ t }) {
               </div>
               <div>
                 <dt>Calendar</dt>
-                <dd><a className="inline-link" href="https://calendly.com/j-l-c" target="_blank" rel="noopener noreferrer">calendly.com/j-l-c — fifteen-minute intro</a></dd>
+                <dd><a className="inline-link" href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">{CALENDLY_LABEL} — fifteen-minute intro</a></dd>
               </div>
               <div>
                 <dt>Press</dt>
@@ -632,9 +639,9 @@ function Footer() {
         </div>
         <div className="f-col">
           <div className="f-label">Elsewhere</div>
-          <div><a href="mailto:jbl6@queensu.ca">Email</a></div>
+          <div><a href={"mailto:" + EMAIL}>Email</a></div>
           <div><a href="https://www.linkedin.com/in/jordanloewencolon/" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
-          <div><a href="https://calendly.com/j-l-c" target="_blank" rel="noopener noreferrer">Calendar</a></div>
+          <div><a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">Calendar</a></div>
         </div>
         <div className="f-col">
           <div className="f-label">Colophon</div>
@@ -665,45 +672,26 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "navstyle": "grouped"
 }/*EDITMODE-END*/;
 
+function NotFound() {
+  return (
+    <article className="page page-notfound">
+      <Inner first>
+        <p className="kicker">404</p>
+        <h1 className="page-title">This page isn’t here.</h1>
+        <p className="lead">
+          The link may be old or mistyped. Try the <a className="inline-link" href="/">home page</a> or
+          write to <a className="inline-link" href={"mailto:" + EMAIL}>{EMAIL}</a>.
+        </p>
+      </Inner>
+    </article>
+  );
+}
+
 function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
-  const shouldPushPath = useRef(false);
-
-  const [page, setPage] = useState(() => {
-    if (typeof window === "undefined") return "home";
-    const pre = window.__INITIAL_PAGE__;
-    if (pre && VALID_PAGES.includes(pre)) return pre;
-    const p = window.location.pathname.replace(/^\//, "") || "home";
-    return VALID_PAGES.includes(p) ? p : "home";
-  });
-
-  useEffect(() => {
-    const onPop = () => {
-      const p = window.location.pathname.replace(/^\//, "") || "home";
-      if (VALID_PAGES.includes(p)) setPage(p);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-
-  const goToPage = (nextPage) => {
-    shouldPushPath.current = true;
-    setPage(nextPage);
-  };
-
-  useEffect(() => {
-    const newPath = page === "home" ? "/" : "/" + page;
-    if (window.location.pathname !== newPath) {
-      const method = shouldPushPath.current ? "pushState" : "replaceState";
-      window.history[method](null, "", newPath);
-    }
-    shouldPushPath.current = false;
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-  }, [page]);
-
-  useEffect(() => {
-    document.title = PAGE_TITLES[page] || "Jordan Loewen-Colón";
-  }, [page]);
+  // ponytail: every route is its own prerendered document and links are plain
+  // anchors, so the page is fixed for the life of the document.
+  const page = PAGE_FROM_PATH(window.__INITIAL_PAGE__ || window.location.pathname);
 
   // Apply tweak attributes/vars at root
   useEffect(() => {
@@ -720,21 +708,21 @@ function App() {
   }, [t.mode, t.palette, t.stripe, t.display, t.namestyle, t.jstyle, t.uifont, t.bodyfont, t.navstyle]);
 
   const section = page.split("/")[0];
-
-  let pageEl = null;
-  if (page === "home")                  pageEl = <Home setPage={goToPage} t={t} />;
-  else if (page === "work")              pageEl = <WorkLanding t={t} setPage={goToPage} />;
-  else if (page === "work/publications") pageEl = <WorkPublications t={t} setPage={goToPage} />;
-  else if (page === "work/press")        pageEl = <WorkPress t={t} setPage={goToPage} />;
-  else if (page === "work/projects")     pageEl = <WorkProjects t={t} setPage={goToPage} />;
-  else if (page === "about")             pageEl = <About t={t} />;
-  else if (page === "speaking")          pageEl = <Speaking t={t} />;
-  else if (page === "contact")           pageEl = <Contact t={t} />;
+  const PageEl = {
+    home: Home,
+    work: WorkLanding,
+    "work/publications": WorkPublications,
+    "work/press": WorkPress,
+    "work/projects": WorkProjects,
+    about: About,
+    speaking: Speaking,
+    contact: Contact,
+  }[page] || NotFound;
 
   return (
     <div className="site" data-page={section} data-subpage={page}>
-      <Header page={page} setPage={goToPage} t={t} />
-      <main id="main-content" key={page} className="site-main">{pageEl}</main>
+      <Header page={page} t={t} />
+      <main id="main-content" className="site-main"><PageEl t={t} /></main>
       <Footer />
 
       <TweaksPanel>
@@ -790,5 +778,8 @@ function App() {
 Object.assign(window, { App, Home, About, Speaking, Contact, Footer, Header, TWEAK_DEFAULTS });
 
 if (!window.__PRINT_MODE) {
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  const root = document.getElementById("root");
+  // Production pages arrive prerendered; the unbuilt dev page starts empty.
+  if (root.firstElementChild) ReactDOM.hydrateRoot(root, <App />);
+  else ReactDOM.createRoot(root).render(<App />);
 }

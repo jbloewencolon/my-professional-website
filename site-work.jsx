@@ -20,7 +20,7 @@ const PROJECTS_ALL = WORK_CONTENT.projects || [];
 // Secondary nav (visible on all three sub-pages)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function WorkSubnav({ active, setPage }) {
+function WorkSubnav({ active }) {
   const items = [
     ["work/publications", "Publications & talks"],
     ["work/press",        "Press & media"],
@@ -28,16 +28,14 @@ function WorkSubnav({ active, setPage }) {
   ];
   return (
     <nav className="work-subnav" aria-label="Work sub-sections">
-      <a className="ws-back" href="/work"
-         onClick={(e) => { e.preventDefault(); setPage("work"); }}>← Work</a>
+      <a className="ws-back" href="/work">← Work</a>
       <div className="ws-sep" aria-hidden="true">/</div>
       {items.map(([k, label], i) => (
         <React.Fragment key={k}>
           {i > 0 && <span className="ws-dot" aria-hidden="true">·</span>}
           <a href={"/" + k}
              className={"ws-link " + (active === k ? "is-active" : "")}
-             aria-current={active === k ? "page" : undefined}
-             onClick={(e) => { e.preventDefault(); setPage(k); }}>
+             aria-current={active === k ? "page" : undefined}>
             {label}
           </a>
         </React.Fragment>
@@ -56,12 +54,12 @@ function PubItem({ p, italicTitle = true }) {
     <li className="pub-item">
       <div className="pi-year">{p.year}</div>
       <div className="pi-main">
-        <h4 className={"pi-title " + (italicTitle ? "is-italic" : "")}>
+        <h3 className={"pi-title " + (italicTitle ? "is-italic" : "")}>
           {p.href
             ? <a href={p.href} target="_blank" rel="noopener noreferrer">{p.title}<span className="ext"> ↗</span></a>
             : <TitleTag>{p.title}</TitleTag>}
           {p.status && <span className="pi-status">{p.status}</span>}
-        </h4>
+        </h3>
         <div className="pi-venue">{p.venue}</div>
         {p.authors && <div className="pi-authors">{p.authors}</div>}
       </div>
@@ -105,14 +103,19 @@ function MobileStagePhoto() {
 
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 // Upcoming events still in the future (ISO dates compare as strings).
+// ponytail: filtered at build *and* in the browser. If an event expires between
+// deploys, hydration mismatches and React re-renders that page client-side
+// (correct output, one console error). Upgrade path: redeploy daily via a
+// scheduled workflow run.
 const UPCOMING = (WORK_CONTENT.upcoming || []).filter((e) => e.date >= new Date().toISOString().slice(0, 10)).sort((a, b) => a.date.localeCompare(b.date));
 
-function UpcomingEvents() {
+function UpcomingEvents({ level = 3 }) {
   if (!UPCOMING.length) return null;
+  const H = "h" + level, Hi = "h" + (level + 1);
   return (
     <section className="pub-group accent-sun">
       <header className="pg-head">
-        <h3 className="pg-title">Upcoming</h3>
+        <H className="pg-title">Upcoming</H>
         <span className="pg-count">— {UPCOMING.length}</span>
       </header>
       <ul className="pub-list">
@@ -122,11 +125,11 @@ function UpcomingEvents() {
             <li className="pub-item" key={e.date + e.title}>
               <div className="pi-year">{y}</div>
               <div className="pi-main">
-                <h4 className="pi-title is-italic">
+                <Hi className="pi-title is-italic">
                   {e.href
                     ? <a href={e.href} target="_blank" rel="noopener noreferrer">{e.title}<span className="ext"> ↗</span></a>
                     : e.title}
-                </h4>
+                </Hi>
                 <div className="pi-venue">{MONTHS[m - 1]} {+d} · {e.venue}</div>
               </div>
             </li>
@@ -142,11 +145,11 @@ function TalkItem({ p }) {
     <li className="pub-item">
       <div className="pi-year">{p.year}</div>
       <div className="pi-main">
-        <h4 className="pi-title is-italic">
+        <h3 className="pi-title is-italic">
           {p.href
             ? <a href={p.href} target="_blank" rel="noopener noreferrer">{p.title}<span className="ext"> ↗</span></a>
             : p.title}
-        </h4>
+        </h3>
         <div className="pi-venue">{p.venue}</div>
         {p.wide && <TalkFigure photo={p.wide} className="talk-wide" />}
       </div>
@@ -160,11 +163,11 @@ function PressItem({ p, tagColor = "sun" }) {
       <div className="pr-year">{p.year}</div>
       <div className={"pr-type pr-type-" + tagColor}>{p.type}</div>
       <div className="pr-main">
-        <h4 className="pr-title">
+        <h2 className="pr-title">
           {p.href
             ? <a href={p.href} target="_blank" rel="noopener noreferrer">{p.title}<span className="ext"> ↗</span></a>
             : p.title}
-        </h4>
+        </h2>
         <div className="pr-venue">{p.venue}</div>
       </div>
     </li>
@@ -183,7 +186,7 @@ function PubGroup({ heading, items, accent = "clay", italicTitle = true, default
   return (
     <section className={"pub-group accent-" + accent}>
       <header className="pg-head">
-        <h3 className="pg-title">{heading}</h3>
+        <h2 className="pg-title">{heading}</h2>
         <span className="pg-count">— {items.length}</span>
       </header>
       <ul id={listId} className="pub-list">
@@ -212,7 +215,7 @@ function PubGroup({ heading, items, accent = "clay", italicTitle = true, default
 // Work landing — three tiles
 // ─────────────────────────────────────────────────────────────────────────────
 
-function WorkLanding({ t, setPage }) {
+function WorkLanding({ t }) {
   const tiles = WORK_PAGE_COPY.tiles || [];
   return (
     <article className="page page-work-landing">
@@ -234,10 +237,9 @@ function WorkLanding({ t, setPage }) {
               {tiles.map((tile) => (
                 <a key={tile.to}
                    className={"work-tile accent-" + tile.accent}
-                   href={"/" + tile.to}
-                   onClick={(e) => { e.preventDefault(); setPage(tile.to); }}>
+                   href={"/" + tile.to}>
                   <div className="wt-n">{tile.n}</div>
-                  <h3 className="wt-title">{tile.title}</h3>
+                  <h2 className="wt-title">{tile.title}</h2>
                   <p className="wt-body">{tile.body}</p>
                   <span className="wt-enter">→ Enter</span>
                 </a>
@@ -268,12 +270,12 @@ function WorkLanding({ t, setPage }) {
 // Publications & talks sub-page
 // ─────────────────────────────────────────────────────────────────────────────
 
-function WorkPublications({ t, setPage }) {
+function WorkPublications({ t }) {
   return (
     <article className="page page-work-sub page-publications">
       <section className="band band-bohio work-title-band">
         <div className="band-inner">
-          <WorkSubnav active="work/publications" setPage={setPage} />
+          <WorkSubnav active="work/publications" />
           <div className="wt-kicker">{WORK_PAGE_COPY.publicationsKicker || "Publications & talks"}</div>
           <h1>{WORK_PAGE_COPY.publicationsTitle || "The paper trail."}</h1>
         </div>
@@ -286,7 +288,7 @@ function WorkPublications({ t, setPage }) {
               {WORK_PAGE_COPY.publicationsLead || "Peer-reviewed work, book chapters, public writing, and selected talks. Most are linked; a few are forthcoming."}
             </p>
 
-            <UpcomingEvents />
+            <UpcomingEvents level={2} />
             <PubGroup heading="Peer-reviewed publications" items={PUBLICATIONS} accent="clay" defaultShow={3} itemKindNoun="publications" />
             <PubGroup heading="Book chapters"            items={BOOK_CHAPTERS} accent="sun"  defaultShow={2} italicTitle={false} itemKindNoun="chapters" />
             <PubGroup heading="Public writing"           items={PUBLIC_WRITING} accent="clay" defaultShow={2} itemKindNoun="essays" />
@@ -316,12 +318,12 @@ function WorkPublications({ t, setPage }) {
 // Press & media sub-page
 // ─────────────────────────────────────────────────────────────────────────────
 
-function WorkPress({ t, setPage }) {
+function WorkPress({ t }) {
   return (
     <article className="page page-work-sub page-press">
       <section className="band band-sun work-title-band">
         <div className="band-inner">
-          <WorkSubnav active="work/press" setPage={setPage} variant="dark" />
+          <WorkSubnav active="work/press" variant="dark" />
           <div className="wt-kicker dark">{WORK_PAGE_COPY.pressKicker || "In the conversation"}</div>
           <h1 className="dark">{WORK_PAGE_COPY.pressTitle || "Press & media."}</h1>
         </div>
@@ -362,12 +364,12 @@ function WorkPress({ t, setPage }) {
 // Projects & code sub-page
 // ─────────────────────────────────────────────────────────────────────────────
 
-function WorkProjects({ t, setPage }) {
+function WorkProjects({ t }) {
   return (
     <article className="page page-work-sub page-projects">
       <section className="band band-shell work-title-band">
         <div className="band-inner">
-          <WorkSubnav active="work/projects" setPage={setPage} variant="dark" />
+          <WorkSubnav active="work/projects" variant="dark" />
           <div className="wt-kicker dark">{WORK_PAGE_COPY.projectsKicker || "Built in public"}</div>
           <h1 className="dark">{WORK_PAGE_COPY.projectsTitle || "Projects & code."}</h1>
         </div>
@@ -385,7 +387,7 @@ function WorkProjects({ t, setPage }) {
                 <li key={i} className="project-card">
                   <div className="pc-n">{String(proj.n).padStart(2, "0")}</div>
                   <div className="pc-main">
-                    <h3 className="pc-title">{proj.title}</h3>
+                    <h2 className="pc-title">{proj.title}</h2>
                     <div className="pc-kind">{proj.kind}</div>
                     <ul className="pc-tags">
                       {proj.tags.map((tag) => <li key={tag} className="pc-tag">{tag}</li>)}

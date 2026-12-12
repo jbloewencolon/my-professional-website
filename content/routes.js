@@ -4,7 +4,6 @@
       key: "home",
       path: "/",
       title: "Jordan Loewen-Colón — Responsible AI Strategist",
-      browserTitle: "Jordan Loewen-Colón",
       desc: "Indigenous Taíno technologist and Responsible AI strategist. Available for advisory, consulting, workshops, and keynotes on AI ethics and data justice.",
       portrait: true,
       navLabel: "Home",
@@ -83,7 +82,9 @@
   globalThis.SITE_ROUTES = routes;
   globalThis.SITE_ROUTE_BY_KEY = Object.fromEntries(routes.map((route) => [route.key, route]));
   globalThis.SITE_VALID_PAGES = routes.map((route) => route.key);
-  globalThis.SITE_PAGE_TITLES = Object.fromEntries(
-    routes.map((route) => [route.key, route.browserTitle || route.title])
-  );
+  // "/speaking", "/speaking/", "/speaking/index.html" -> "speaking"; unknown -> "notfound".
+  globalThis.SITE_PAGE_FROM_PATH = (pathname) => {
+    const key = String(pathname || "/").replace(/(^|\/)index\.html$/, "").replace(/^\/+|\/+$/g, "") || "home";
+    return globalThis.SITE_VALID_PAGES.includes(key) ? key : "notfound";
+  };
 })();

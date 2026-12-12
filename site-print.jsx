@@ -5,14 +5,13 @@
   const t = Object.assign({}, window.TWEAK_DEFAULTS, {
     marginalia: false,   // collapses to below content in print anyway; suppressing keeps each page tighter
   });
-  const noop = () => {};
 
   const pages = [
-    { id: "home",            section: "home",     label: "Home",                       el: <Home setPage={noop} t={t} /> },
-    { id: "work-landing",    section: "work",     label: "Work",                       el: <WorkLanding t={t} setPage={noop} /> },
-    { id: "work-pubs",       section: "work",     label: "Publications & Talks",       el: <WorkPublications t={t} setPage={noop} /> },
-    { id: "work-press",      section: "work",     label: "Press & Media",              el: <WorkPress t={t} setPage={noop} /> },
-    { id: "work-projects",   section: "work",     label: "Projects & Code",            el: <WorkProjects t={t} setPage={noop} /> },
+    { id: "home",            section: "home",     label: "Home",                       el: <Home t={t} /> },
+    { id: "work-landing",    section: "work",     label: "Work",                       el: <WorkLanding t={t} /> },
+    { id: "work-pubs",       section: "work",     label: "Publications & Talks",       el: <WorkPublications t={t} /> },
+    { id: "work-press",      section: "work",     label: "Press & Media",              el: <WorkPress t={t} /> },
+    { id: "work-projects",   section: "work",     label: "Projects & Code",            el: <WorkProjects t={t} /> },
     { id: "about",           section: "about",    label: "About",                      el: <About t={t} /> },
     { id: "speaking",        section: "speaking", label: "Consulting & Speaking",      el: <Speaking t={t} /> },
     { id: "contact",         section: "contact",  label: "Contact",                    el: <Contact t={t} /> },

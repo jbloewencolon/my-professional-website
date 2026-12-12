@@ -43,3 +43,22 @@ All 8 routes verified:
 
 
 - [x] Added Aspen Policy Academy Demo Day (Nov 10, 2026) COMPASS talk: margin photo + wide photo under the Publications row, photographer credit, Home "Recently" entry; talk titles can now link (`href`) and carry a `wide` photo
+
+## Round 4: Audit 2026-12-12 — Sections 01 (Engineering & security) and 02 (Risk & accessibility)
+
+- [x] Removed the superseded July positioning audit (`positioning-audit.md`)
+- [x] Plain links instead of client-side navigation: each route is its own prerendered document (fixes trailing-slash URLs falling back to Home, stale canonical after navigation, broken Cmd/Ctrl-click, focus left on body)
+- [x] One path parser `SITE_PAGE_FROM_PATH` in `content/routes.js` (`/x`, `/x/`, `/x/index.html`; unknown → 404 page); `dist/404.html` is prerendered and `noindex`
+- [x] Root-absolute image paths; `check-dist` fails on any relative `src`/`href`
+- [x] `hydrateRoot` over the prerendered markup (unbuilt dev page still uses `createRoot`); no hydration errors on any route
+- [x] Build: template markers in `index.html`, every template edit asserted to match exactly once; JSON-LD `<`/`>`/`&` escaped; title/description attribute-encoded
+- [x] Email and Calendly URL defined once in `content/text.js`
+- [x] Design editor (`tweaks-panel.jsx`, its `postMessage` listeners) excluded from production; design defaults baked into `<html data-*>`; `check-dist` asserts editor strings are absent
+- [x] CI: checks and browser smoke test run on every PR with read-only permissions; Pages/OIDC write only on the deploy job; actions pinned to commit SHAs
+- [x] `scripts/smoke.mjs`: GitHub-Pages-like server + Chromium; every route in all URL forms, 404, header nav + Back, press download, mobile menu (Escape + focus return). Fails on the previous code, passes now
+- [x] sharp 0.34.5 → 0.35.6 (`npm audit`: 0 vulnerabilities); image script output identical on disposable copies (names, dimensions, bytes, pixels)
+- [x] Contrast: `--clay-text` #E0764F → #E88560 (4.09 → 4.74:1); Press/Projects sub-nav ink .75 → .85 alpha (3.9 → 4.78:1)
+- [x] JLC wordmark accessible name starts with "JLC"; Work pages use sequential headings (computed styles unchanged)
+- [x] Escape closes the mobile menu and returns focus to its button
+- [x] axe (WCAG 2 A/AA + best practice) on all 8 pages at 375 and 1440 px: 10 violations before, 0 after
+

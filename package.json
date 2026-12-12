@@ -6,7 +6,8 @@
   "scripts": {
     "start": "npm run build && npx serve dist",
     "build": "node build.mjs",
-    "check": "npm run build && node scripts/check-dist.mjs"
+    "check": "npm run build && node scripts/check-dist.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "author": "Jordan Loewen-Colón",
   "license": "UNLICENSED",
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.0",
-    "sharp": "^0.34.5"
+    "playwright": "1.63.0",
+    "sharp": "^0.35.6"
   }
 }

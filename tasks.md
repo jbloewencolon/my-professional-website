@@ -29,6 +29,7 @@
 
 ## Change Log
 
+- 2026-12-12: Audit sections 01 & 02: plain-link navigation, 404 page, hydration, CI smoke test, sharp 0.35.6, contrast/heading fixes.
 - 2026-06-30: Shifted mobile homepage banner further right so the microphone portrait anchors small-screen crop.
 - 2026-06-30: Shifted mobile homepage banner crop right to keep microphone portrait centered on small screens.
 - 2026-06-30: Replaced homepage banner image with new speaking panel photo and promoted Syracuse keynote flyer above Berlin talk image in homepage marginalia.
@@ -50,6 +51,18 @@ New past talk: add an object at the top of `talks` in `content/work.js` (newest 
 New upcoming event: add `{ date: "YYYY-MM-DD", title, venue, href? }` to `upcoming`. It shows on Home, Speaking and Publications, and drops off the day after.
 New image: put the jpg/png in `images/`, run `node scripts/images.mjs`, commit the generated webp (and avif).
 `npm run check` fails if a photo lacks alt text or its file isn't published.
+
+## Audit 2026-12-12 — open items after Sections 01 & 02
+
+Sections 01 and 02 are implemented (see `completed.tasks.md`). Still open:
+
+- [ ] Confirm on the live host whether GitHub Pages redirects `/speaking` → `/speaking/`; if so, switch canonicals and sitemap to the trailing-slash form (both forms now render correctly either way)
+- [ ] Verify live response headers; a CSP needs a host that can set headers (GitHub Pages cannot, and a `<meta>` CSP cannot run report-only or set framing rules)
+- [ ] Decide whether to self-host fonts (only the weights used); measure cold-load transfer and layout shift first
+- [ ] Remove unused theme variants from `site.css` once the design editor is retired (they are still used by the editor in the unbuilt `index.html`)
+- [ ] Manual checks: keyboard-only Calendly booking, screen reader announcements, 200% zoom, touch targets
+- [ ] Preview the unbuilt `index.html` in the design tool once (could not be tested here: unpkg is blocked)
+- [ ] Sections 03–05 of the audit (art direction, sales/offers, 30-day experiment)
 
 ## Remaining Tasks From Main
 

@@ -18,7 +18,7 @@
 
   /* Warm accents (clay, sun, shell — material references) */
   --clay:          #D26545;
-  --clay-text:     #E0764F;
+  --clay-text:     #E88560; /* 4.7:1 on lifted ink #23354A (was #E0764F, 4.09:1) */
   --clay-cta:      #A9442B;
   --clay-band:     #A9442B;
   --sun:           #D4A04A;
@@ -1396,12 +1396,12 @@ p strong{ color: var(--paper); font-weight: 600; }
   border-bottom-color: color-mix(in oklab, var(--paper) 60%, transparent);
 }
 .band-sun .work-subnav,
-.band-shell .work-subnav{ color: rgba(26,42,56,.7); }
+.band-shell .work-subnav{ color: rgba(26,42,56,.85); }
 .band-sun .work-subnav .ws-back,
 .band-sun .work-subnav .ws-link,
 .band-shell .work-subnav .ws-back,
 .band-shell .work-subnav .ws-link{
-  color: rgba(26,42,56,.75);
+  color: rgba(26,42,56,.85); /* >= 4.7:1 on sun and shell (.75 was 3.9:1) */
   border-bottom-color: transparent;
 }
 .band-sun .work-subnav .ws-back,
