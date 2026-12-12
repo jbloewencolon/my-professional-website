@@ -1,5 +1,7 @@
 (function () {
   const main = {
+    email: "jbl6@queensu.ca",
+    calendlyUrl: "https://calendly.com/j-l-c",
     talks: [
       { n: "01", title: "Doing AI Differently", sub: "How orgs can build with AI while staying human.", len: "45-60 min · keynote or workshop" },
       { n: "02", title: "Empire 2.0", sub: "What business leaders need to know about AI, data extraction, and digital colonialism.", len: "45 min · keynote" },
@@ -16,10 +18,10 @@
       { kind: "Paper", venue: "AI & Society", date: "2026", title: "Preventing AI Extractivism", href: "https://link.springer.com/article/10.1007/s00146-026-02931-z", external: true },
     ],
     affiliationsLogos: [
-      { name: "Indigenous Values Initiative", short: "IVI", href: "https://indigenousvalues.org/", logo: "images/affil-ivi.webp", w: 250, h: 250 },
-      { name: "Nera Lake", short: "NL", href: "https://www.neralake.com/", logo: "images/affil-neralake.webp", w: 162, h: 172 },
-      { name: "Candidly AI", short: "CA", href: "https://candidly-ai.com/about/", logo: "images/affil-candidly.webp", w: 158, h: 225 },
-      { name: "Aspen Policy Academy (Tech)", short: "APA", href: "https://aspenpolicyacademy.org/tech/", logo: "images/affil-aspen.webp", w: 417, h: 237 },
+      { name: "Indigenous Values Initiative", short: "IVI", href: "https://indigenousvalues.org/", logo: "/images/affil-ivi.webp", w: 250, h: 250 },
+      { name: "Nera Lake", short: "NL", href: "https://www.neralake.com/", logo: "/images/affil-neralake.webp", w: 162, h: 172 },
+      { name: "Candidly AI", short: "CA", href: "https://candidly-ai.com/about/", logo: "/images/affil-candidly.webp", w: 158, h: 225 },
+      { name: "Aspen Policy Academy (Tech)", short: "APA", href: "https://aspenpolicyacademy.org/tech/", logo: "/images/affil-aspen.webp", w: 417, h: 237 },
     ],
     affiliationsText: [
       { name: "FASPE", full: "Fellowship at Auschwitz for the Study of Professional Ethics", href: "https://www.faspe-ethics.org/" },

@@ -9,8 +9,8 @@ const DIST = join(ROOT, "dist");
 const SITE_URL = "https://jordanloewencolon.com";
 const CUSTOM_DOMAIN = "jordanloewencolon.com";
 
-const SOURCE_FILES = ["content/routes.js", "content/text.js", "content/work.js", "tweaks-panel.jsx", "site-work.jsx", "site.jsx"];
-const STATIC_COPY  = ["images", "robots.txt", ".well-known", "llms.txt", "bio-and-headshot-pack-jordan-loewen-colon.md"];
+const SOURCE_FILES = ["content/routes.js", "content/text.js", "content/work.js", "site-work.jsx", "site.jsx"];
+const STATIC_COPY  = ["images", "fonts", "robots.txt", ".well-known", "llms.txt", "bio-and-headshot-pack-jordan-loewen-colon.md"];
 
 await import(pathToFileURL(join(ROOT, "content/routes.js")).href);
 const ROUTES = globalThis.SITE_ROUTES;
@@ -109,6 +109,7 @@ const cssBuild = await build({
   entryPoints: [join(ROOT, "site.css")],
   bundle: true, minify: true, write: false,
   loader: { ".css": "css" },
+  external: ["/fonts/*"],   // served as-is from dist/fonts
 });
 const cssBuffer = cssBuild.outputFiles[0].contents;
 const css = hashName("site", "css", cssBuffer);
@@ -129,11 +130,8 @@ if (typeof window === "undefined") {
     matchMedia: () => ({ matches: false }),
     addEventListener: noop, removeEventListener: noop,
     scrollTo: noop, dispatchEvent: noop,
-    parent: { postMessage: noop },
-    history: { replaceState: noop },
     __PRINT_MODE: true,
   };
-  globalThis.history  = { replaceState: noop };
   globalThis.document = {
     documentElement: { dataset: {}, style: {} },
     title: "",
@@ -174,11 +172,27 @@ const { renderPage } = await import(pathToFileURL(ssrFile).href);
 // ── Read HTML template ───────────────────────────────────────────────────────
 const tpl = await readFile(join(ROOT, "index.html"), "utf8");
 
+function attr(value) {
+  return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// JSON inside <script> must not be able to close the tag.
+function jsonForScript(value) {
+  return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+}
+
+// Every template edit must hit exactly once, so a changed index.html fails the build loudly.
+function replaceOnce(html, pattern, value, label) {
+  const hits = typeof pattern === "string" ? html.split(pattern).length - 1 : (html.match(new RegExp(pattern.source, pattern.flags + "g")) || []).length;
+  if (hits !== 1) throw new Error(`index.html template: expected one ${label}, found ${hits}`);
+  return html.replace(pattern, () => value);
+}
+
 function buildHTML(route, body) {
   const schemas = [PERSON_LD];
   if (route.key === "speaking") schemas.push(SERVICE_LD);
   const ldTags = schemas
-    .map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
+    .map((s) => `<script type="application/ld+json">${jsonForScript(s)}</script>`)
     .join("\n");
 
   const portraitPreload = route.portrait
@@ -186,45 +200,24 @@ function buildHTML(route, body) {
     : "";
 
   const canonical = SITE_URL + route.path;
-
-  return tpl
-    // Strip CDN dev scripts
-    .replace(
-      /<script src="https:\/\/unpkg\.com\/react@[\s\S]*?<\/script>\s*<script src="https:\/\/unpkg\.com\/react-dom@[\s\S]*?<\/script>\s*<script src="https:\/\/unpkg\.com\/@babel\/standalone@[\s\S]*?<\/script>/m,
-      ""
-    )
-    // CSS
-    .replace(
-      /<link rel="stylesheet" href="site\.css" \/>/,
-      `<link rel="stylesheet" href="/${css.name}" integrity="${css.sri}" crossorigin="anonymous" />`
-    )
-    // JS bundle
-    .replace(
-      /<script src="content\/routes\.js"><\/script>\s*<script src="content\/text\.js"><\/script>\s*<script src="content\/work\.js"><\/script>\s*<script type="text\/babel" src="tweaks-panel\.jsx"><\/script>\s*<script type="text\/babel" src="site-work\.jsx"><\/script>\s*<script type="text\/babel" src="site\.jsx"><\/script>/m,
-      `<script src="/${js.name}" integrity="${js.sri}" crossorigin="anonymous" defer></script>`
-    )
-    // Portrait preload (per-route)
-    .replace(/^/m, (m, offset) => {
-      // injected just before </head> later — no-op here
-      return m;
-    })
-    // Per-route title
-    .replace(/<title>[^<]*<\/title>/, `<title>${route.title}</title>`)
-    // Per-route description
-    .replace(/<meta name="description"[^>]*\/>/, `<meta name="description" content="${route.desc}" />`)
-    // Per-route canonical
-    .replace(/<link rel="canonical"[^>]*\/>/, `<link rel="canonical" href="${canonical}" />`)
-    // Per-route OG
-    .replace(/<meta property="og:title"[^>]*\/>/, `<meta property="og:title" content="${route.title}" />`)
-    .replace(/<meta property="og:description"[^>]*\/>/, `<meta property="og:description" content="${route.desc}" />`)
-    .replace(/<meta property="og:url"[^>]*\/>/, `<meta property="og:url" content="${canonical}" />`)
-    // Per-route Twitter
-    .replace(/<meta name="twitter:title"[^>]*\/>/, `<meta name="twitter:title" content="${route.title}" />`)
-    .replace(/<meta name="twitter:description"[^>]*\/>/, `<meta name="twitter:description" content="${route.desc}" />`)
-    // Inject portrait preload + JSON-LD before </head>
-    .replace("</head>", `${portraitPreload}${ldTags}\n</head>`)
-    // Pre-rendered body
-    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  const title = attr(route.title);
+  const desc = attr(route.desc);
+  const edits = [
+    [/<!-- build:dev-start -->[\s\S]*?<!-- build:dev-end -->\n?/, "", "dev-script markers"],
+    [/<link rel="stylesheet" href="site\.css" \/>/, `<link rel="stylesheet" href="/${css.name}" integrity="${css.sri}" crossorigin="anonymous" />`, "site.css link"],
+    [/<!-- build:app-start -->[\s\S]*?<!-- build:app-end -->/, `<script src="/${js.name}" integrity="${js.sri}" crossorigin="anonymous" defer></script>`, "app-script markers"],
+    [/<title>[^<]*<\/title>/, `<title>${title}</title>`, "<title>"],
+    [/<meta name="description"[^>]*\/>/, `<meta name="description" content="${desc}" />`, "meta description"],
+    [/<link rel="canonical"[^>]*\/>/, route.noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${canonical}" />`, "canonical"],
+    [/<meta property="og:title"[^>]*\/>/, `<meta property="og:title" content="${title}" />`, "og:title"],
+    [/<meta property="og:description"[^>]*\/>/, `<meta property="og:description" content="${desc}" />`, "og:description"],
+    [/<meta property="og:url"[^>]*\/>/, `<meta property="og:url" content="${canonical}" />`, "og:url"],
+    [/<meta name="twitter:title"[^>]*\/>/, `<meta name="twitter:title" content="${title}" />`, "twitter:title"],
+    [/<meta name="twitter:description"[^>]*\/>/, `<meta name="twitter:description" content="${desc}" />`, "twitter:description"],
+    ["</head>", `${portraitPreload}${ldTags}\n</head>`, "</head>"],
+    ['<div id="root"></div>', `<div id="root">${body}</div>`, "#root"],
+  ];
+  return edits.reduce((html, [pattern, value, label]) => replaceOnce(html, pattern, value, label), tpl);
 }
 
 // ── Prerender all routes ─────────────────────────────────────────────────────
@@ -235,6 +228,12 @@ for (const route of ROUTES) {
   await mkdir(outDir, { recursive: true });
   await writeFile(join(outDir, "index.html"), html);
 }
+
+// GitHub Pages serves /404.html for any unknown path (with a 404 status).
+await writeFile(join(DIST, "404.html"), buildHTML(
+  { key: "notfound", path: "/404.html", title: "Page not found — Jordan Loewen-Colón", desc: "This page could not be found.", noindex: true },
+  renderPage("notfound"),
+));
 
 // ── Sitemap ──────────────────────────────────────────────────────────────────
 const today = new Date().toISOString().split("T")[0];

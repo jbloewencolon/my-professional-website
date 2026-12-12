@@ -1,0 +1,222 @@
+/* Archived 2026-12-12 — theme variants the design editor (archive/tweaks-panel.jsx)
+   could switch to. None is used by the live site, whose look is the defaults:
+   dark mode, warm palette, stripe on, Fraunces display, letterpress name,
+   J "fix1", JetBrains Mono UI, Source Serif 4 body, grouped nav.
+   To restore one, append its rules to site.css and set the matching data-*
+   attribute on <html>. Extracted verbatim from site.css. */
+
+/* Type-system explorations from the Typography Refinement Brief.
+   These reassign the role variables — every existing rule keeps working. */
+:root[data-uifont="bricolage"]{
+  --mono: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-bodyfont="newsreader"]{
+  --serif: "Newsreader", "Source Serif 4", Georgia, serif;
+}
+
+/* Paper-mode override (fallback) */
+:root[data-mode="paper"]{
+  --ink: #1A1A1A;          /* body text */
+  --ink-lifted: #EDE6D5;
+  --ink-deep: #EDE6D5;
+  --paper: #F1EBDD;        /* ground */
+  --paper-soft: #EDE6D5;
+  --paper-mute: #6B6258;
+  --rule: rgba(0,0,0,.12);
+  --rule-strong: rgba(0,0,0,.22);
+  --ink-soft: #3A3530;
+  --ink-mute: #6B6258;
+  --clay-text: #9E3D25;
+  --clay-cta: #A9442B;
+  --clay-band: #A9442B;
+  --bohio-text: #3F693F;
+}
+
+/* Cool palette swap — substitutes a deeper amber, mutes the shell.
+   Applied as an attribute so warm/cool can be flipped independently of mode. */
+:root[data-palette="cool"]{
+  --clay: #B26A4C;
+  --sun:  #C28A38;
+  --shell: #B4787B;
+}
+
+/* Display-face attribute (carried from v1) */
+:root[data-display="modern"]  .name-display,
+:root[data-display="modern"]  .page-title,
+:root[data-display="modern"]  .section-head,
+:root[data-display="modern"]  .topic-title{ font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 0; letter-spacing:-.02em; }
+
+:root[data-display="humanist"] .name-display,
+:root[data-display="humanist"] .page-title,
+:root[data-display="humanist"] .section-head,
+:root[data-display="humanist"] .topic-title{
+  font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  font-weight: 500;
+  letter-spacing:-.015em;
+}
+
+/* In paper mode the body text needs to switch */
+:root[data-mode="paper"] body{
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:root[data-mode="paper"] .inline-link{
+  color: var(--clay-text);
+  border-bottom-color: color-mix(in oklab, var(--clay-text) 40%, transparent);
+}
+
+:root[data-mode="paper"] .inline-link:hover{ color: var(--clay-text); }
+
+:root[data-mode="paper"] .colibri-link{
+  color: var(--ink);
+  border-bottom-color: color-mix(in oklab, var(--clay-text) 40%, transparent);
+}
+
+:root[data-mode="paper"] .site-header{
+  background: color-mix(in oklab, var(--paper) 92%, transparent);
+  border-bottom: 1px solid rgba(0,0,0,.12);
+}
+
+/* J-treatment overrides — set on root via [data-jstyle] */
+:root[data-jstyle="fix2"] .wordmark .wm-first{ font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 0; }
+
+:root[data-jstyle="fix3"] .wordmark .wm-first{ font-style: normal; font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 0; }
+
+:root[data-mode="paper"] .wordmark .wm-first{ color: var(--ink); }
+
+:root[data-namestyle="clean"] .wordmark .wm-first{
+  font-style: normal;
+  font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 0;
+  font-weight: 600;
+}
+
+:root[data-mode="paper"] .nav-link.is-active{ color: var(--ink); }
+
+:root[data-mode="paper"] .nav-toggle{ color: var(--ink-mute); }
+
+:root[data-stripe="off"] .header-stripe{ display: none; }
+
+:root[data-mode="paper"] .band-ink-lifted{ background: #EDE6D5; color: var(--ink); }
+
+:root[data-mode="paper"] .margin-note .mn-body em{ color: var(--ink-soft); }
+
+:root[data-mode="paper"] .talk-wide figcaption em{ color: var(--ink); }
+
+:root[data-mode="paper"] .margin-note .mn-figure figcaption em{ color: var(--ink); }
+
+:root[data-mode="paper"] .page-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .lead{ color: var(--ink-soft); }
+
+:root[data-mode="paper"] p strong{ color: var(--ink); }
+
+:root[data-mode="paper"] .section-head{ color: var(--ink); }
+
+:root[data-jstyle="fix2"] .home-hero .home-name{
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 0;
+}
+
+:root[data-jstyle="fix3"] .home-hero .home-name{
+  font-style: normal;
+  font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 0;
+  letter-spacing: -.045em;
+}
+
+:root[data-mode="paper"] .home-hero .home-name{ color: var(--ink); }
+
+/* Letterpress two-color treatment is for the small header wordmark only,
+   never the hero. The hero stays a single colour. */
+:root[data-namestyle="clean"] .home-name{
+  font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 0;
+  letter-spacing: -.045em;
+}
+
+:root[data-mode="paper"] .talk-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .r-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .wi-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .wi-note{ color: var(--ink-soft); }
+
+:root[data-mode="paper"] .about-portrait-band .apb-lead{ color: var(--ink); }
+
+:root[data-mode="paper"] .thinking-list li{ color: var(--ink-soft); }
+
+:root[data-mode="paper"] .thinking-list li em{ color: var(--ink); }
+
+:root[data-mode="paper"] .lin-name{ color: var(--ink); }
+
+:root[data-mode="paper"] .topic-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .topic-sub{ color: var(--ink-soft); }
+
+:root[data-mode="paper"] .rates-lite dd{ color: var(--ink); }
+
+:root[data-mode="paper"] .cal-embed{
+  background: #EDE6D5;
+  border-color: rgba(0,0,0,.12);
+}
+
+:root[data-mode="paper"] .cal-date{ color: var(--ink); }
+
+:root[data-mode="paper"] .cal-slot{ color: var(--ink); }
+
+:root[data-mode="paper"] .cal-lead{ color: var(--ink); }
+
+:root[data-mode="paper"] .contact-dl dd{ color: var(--ink); }
+
+:root[data-mode="paper"] .site-footer{
+  background: #EDE6D5;
+  border-top: 1px solid rgba(0,0,0,.12);
+}
+
+:root[data-mode="paper"] .f-col a{ color: var(--ink); }
+
+:root[data-mode="paper"] .colophon-word{ color: var(--ink); }
+
+@media (max-width: 720px){
+:root[data-mode="paper"] .nav-toggle{ color: var(--ink); }
+
+:root[data-mode="paper"] .nav-toggle .bar{ background: var(--ink); }
+
+}
+
+:root[data-mode="paper"] .work-tile{
+  background: #EDE6D5;
+  color: var(--ink);
+}
+
+:root[data-mode="paper"] .work-tile .wt-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .work-tile .wt-body{ color: var(--ink-soft); }
+
+:root[data-mode="paper"] .pg-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .pi-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .pg-toggle{ color: var(--ink); }
+
+:root[data-mode="paper"] .pr-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .pc-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .pc-body{ color: var(--ink-soft); }
+
+:root[data-mode="paper"] .home-recently-built .hrb-card{
+  background: #EDE6D5;
+}
+
+:root[data-mode="paper"] .hrb-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .hr-item a{ color: var(--ink); }
+
+:root[data-mode="paper"] .hr-title{ color: var(--ink); }
+
+:root[data-mode="paper"] .affil-logo-item a{ color: var(--ink); }
+
+:root[data-mode="paper"] .affil-name{ color: var(--ink); }
+
+:root[data-mode="paper"] .affil-text-list{ color: var(--ink); }
