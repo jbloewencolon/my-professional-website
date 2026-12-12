@@ -8,7 +8,6 @@
       portrait: true,
       navLabel: "Home",
       primaryNav: true,
-      flatNav: true,
     },
     {
       key: "work",
@@ -25,8 +24,6 @@
       title: "Publications & Talks — Jordan Loewen-Colón",
       desc: "Peer-reviewed essays, book chapters, public writing, and conference talks on AI ethics, Indigenous data justice, and technology.",
       portrait: false,
-      navLabel: "Writing",
-      flatNav: true,
     },
     {
       key: "work/press",
@@ -34,8 +31,6 @@
       title: "Press & Media — Jordan Loewen-Colón",
       desc: "Podcast appearances, journalist interviews, and media coverage of Jordan Loewen-Colón's work in responsible AI and Indigenous data sovereignty.",
       portrait: false,
-      navLabel: "Press",
-      flatNav: true,
     },
     {
       key: "work/projects",
@@ -43,8 +38,6 @@
       title: "Projects & Code — Jordan Loewen-Colón",
       desc: "Technical AI and data-science projects including BookBack, psychedelic health research tools, and educational datasets.",
       portrait: false,
-      navLabel: "Projects",
-      flatNav: true,
     },
     {
       key: "about",
@@ -54,7 +47,6 @@
       portrait: true,
       navLabel: "About",
       primaryNav: true,
-      flatNav: true,
     },
     {
       key: "speaking",
@@ -63,9 +55,7 @@
       desc: "Advisory retainers, consulting projects, workshops, and keynotes on responsible AI, Indigenous data justice, and AI ethics. Rates listed.",
       portrait: false,
       navLabel: "Consulting & Speaking",
-      flatNavLabel: "Consulting",
       primaryNav: true,
-      flatNav: true,
     },
     {
       key: "contact",
@@ -75,7 +65,6 @@
       portrait: false,
       navLabel: "Contact",
       primaryNav: true,
-      flatNav: true,
     },
   ];
 

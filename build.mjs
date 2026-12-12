@@ -9,16 +9,8 @@ const DIST = join(ROOT, "dist");
 const SITE_URL = "https://jordanloewencolon.com";
 const CUSTOM_DOMAIN = "jordanloewencolon.com";
 
-// tweaks-panel.jsx (the design-tool editor and its postMessage listeners) is
-// loaded only by the unbuilt index.html; production gets this inert stub.
-const TWEAKS_STUB = "tweaks-stub";
-const SOURCE_FILES = ["content/routes.js", "content/text.js", "content/work.js", TWEAKS_STUB, "site-work.jsx", "site.jsx"];
-const TWEAKS_STUB_SRC = `
-function useTweaks(defaults) { return [defaults, () => {}]; }
-const TweaksPanel = () => null, TweakSection = () => null, TweakRadio = () => null,
-      TweakSelect = () => null, TweakToggle = () => null;
-`;
-const STATIC_COPY  = ["images", "robots.txt", ".well-known", "llms.txt", "bio-and-headshot-pack-jordan-loewen-colon.md"];
+const SOURCE_FILES = ["content/routes.js", "content/text.js", "content/work.js", "site-work.jsx", "site.jsx"];
+const STATIC_COPY  = ["images", "fonts", "robots.txt", ".well-known", "llms.txt", "bio-and-headshot-pack-jordan-loewen-colon.md"];
 
 await import(pathToFileURL(join(ROOT, "content/routes.js")).href);
 const ROUTES = globalThis.SITE_ROUTES;
@@ -91,7 +83,7 @@ function hashName(prefix, ext, buffer) {
 await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 
-const sources = await Promise.all(SOURCE_FILES.map((f) => f === TWEAKS_STUB ? TWEAKS_STUB_SRC : readFile(join(ROOT, f), "utf8")));
+const sources = await Promise.all(SOURCE_FILES.map((f) => readFile(join(ROOT, f), "utf8")));
 
 // ── Client JS bundle ─────────────────────────────────────────────────────────
 const clientEntry = `
@@ -117,6 +109,7 @@ const cssBuild = await build({
   entryPoints: [join(ROOT, "site.css")],
   bundle: true, minify: true, write: false,
   loader: { ".css": "css" },
+  external: ["/fonts/*"],   // served as-is from dist/fonts
 });
 const cssBuffer = cssBuild.outputFiles[0].contents;
 const css = hashName("site", "css", cssBuffer);
@@ -178,10 +171,6 @@ const { renderPage } = await import(pathToFileURL(ssrFile).href);
 
 // ── Read HTML template ───────────────────────────────────────────────────────
 const tpl = await readFile(join(ROOT, "index.html"), "utf8");
-// Design defaults (TWEAK_DEFAULTS in site.jsx) become <html data-*> so the
-// first paint already has the final theme, without waiting for JS.
-const DESIGN_KEYS = ["mode", "palette", "stripe", "display", "namestyle", "jstyle", "uifont", "bodyfont", "navstyle"];
-const designAttrs = DESIGN_KEYS.map((k) => ` data-${k}="${attr(globalThis.window.TWEAK_DEFAULTS[k])}"`).join("");
 
 function attr(value) {
   return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -214,7 +203,6 @@ function buildHTML(route, body) {
   const title = attr(route.title);
   const desc = attr(route.desc);
   const edits = [
-    [/<html lang="en">/, `<html lang="en"${designAttrs}>`, "<html> tag"],
     [/<!-- build:dev-start -->[\s\S]*?<!-- build:dev-end -->\n?/, "", "dev-script markers"],
     [/<link rel="stylesheet" href="site\.css" \/>/, `<link rel="stylesheet" href="/${css.name}" integrity="${css.sri}" crossorigin="anonymous" />`, "site.css link"],
     [/<!-- build:app-start -->[\s\S]*?<!-- build:app-end -->/, `<script src="/${js.name}" integrity="${js.sri}" crossorigin="anonymous" defer></script>`, "app-script markers"],

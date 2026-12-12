@@ -2,9 +2,9 @@
 // for printing to PDF.
 
 (function () {
-  const t = Object.assign({}, window.TWEAK_DEFAULTS, {
+  const t = {
     marginalia: false,   // collapses to below content in print anyway; suppressing keeps each page tighter
-  });
+  };
 
   const pages = [
     { id: "home",            section: "home",     label: "Home",                       el: <Home t={t} /> },

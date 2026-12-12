@@ -86,6 +86,12 @@ if (!/src="\/app\.[a-f0-9]{10}\.js" integrity="sha384-[^"]+"/.test(home)) {
 // The design-tool editor (tweaks-panel.jsx) must not ship.
 const appJs = await readFile(join(DIST, home.match(/src="\/(app\.[a-f0-9]{10}\.js)"/)[1]), "utf8");
 if (/__edit_mode|__deck_rail_visible/.test(appJs)) fail("design editor code leaked into the production bundle");
-if (!/<html lang="en" data-mode="/.test(home)) fail("design defaults missing from <html>");
+// Fonts are self-hosted: no third-party font requests, every url() in the CSS is published.
+if (/fonts\.(googleapis|gstatic)\.com/.test(home)) fail("page still loads Google Fonts");
+const cssFile = home.match(/href="\/(site\.[a-f0-9]{10}\.css)"/)[1];
+const fontUrls = [...(await readFile(join(DIST, cssFile), "utf8")).matchAll(/url\(([^)]+)\)/g)].map((m) => m[1].replace(/["']/g, ""));
+if (!fontUrls.length) fail("no @font-face sources in the CSS");
+for (const u of fontUrls) await stat(join(DIST, u)).catch(() => fail(`CSS references a missing file: ${u}`));
+if (/\[data-mode="paper"\]|data-palette=/.test(await readFile(join(DIST, cssFile), "utf8"))) fail("archived theme variants leaked back into the CSS");
 
 console.log(`Checked ${routes.length} prerendered routes.`);

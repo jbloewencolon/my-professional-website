@@ -62,3 +62,13 @@ All 8 routes verified:
 - [x] Escape closes the mobile menu and returns focus to its button
 - [x] axe (WCAG 2 A/AA + best practice) on all 8 pages at 375 and 1440 px: 10 violations before, 0 after
 
+## Round 5: Self-hosted fonts, archived themes
+
+- [x] Fonts self-hosted in `fonts/` (Fraunces, Source Serif 4, JetBrains Mono; latin + latin-ext; OFL licences included; provenance in `fonts/README.md`)
+- [x] Weight axes narrowed to the weights used (400–600; mono 400–500): 15–35% smaller files
+- [x] Measured on Home, About, Speaking: font transfer 556 KB → 424 KB, third-party font hosts 2 → 0, layout shift unchanged (0.010 / 0.003 / 0.005); screenshots of 4 pages show identical text rendering
+- [x] Theme variants (paper mode, cool palette, alternative faces, name/J treatments, stripe off) moved verbatim to `archive/theme-variants.css`; `site.css` −6.5 KB
+- [x] Design editor (`tweaks-panel.jsx`), its defaults and controls, "surfaced" al colibrí notes and flat-nav labels moved to `archive/`
+- [x] `check-dist` fails if Google Fonts returns, a font file is missing, or archived variants reappear in the CSS
+- [x] `npm run check`, smoke test and axe (8 pages × 2 widths, 0 violations) pass
+

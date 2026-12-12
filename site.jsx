@@ -107,16 +107,12 @@ function MarginNote({ tag, children }) {
 // Header / Nav
 // ─────────────────────────────────────────────────────────────────────────────
 
-function Header({ page, t }) {
+function Header({ page }) {
   const [navOpen, setNavOpen] = useState(false);
 
-  const groupedPages = ROUTES
+  const pages = ROUTES
     .filter((route) => route.primaryNav)
     .map((route) => [route.key, route.navLabel]);
-  const flatPages = ROUTES
-    .filter((route) => route.flatNav)
-    .map((route) => [route.key, route.flatNavLabel || route.navLabel]);
-  const pages = t.navstyle === "flat" ? flatPages : groupedPages;
   const sectionMatch = (k) => {
     if (k === page) return true;
     if (k === "work" && page.startsWith("work")) return true;
@@ -285,11 +281,6 @@ function Home({ t }) {
             <MarginNote tag="Currently">
               Writing <em>Reality Technologies</em>. Teaching at Queen's. Developing tools for governance and standard setting.
             </MarginNote>
-            {t.colibri === "surfaced" && (
-              <MarginNote tag="Also">
-                Writes poetry as <a className="colibri-link" href={COLIBRI_URL} target="_blank" rel="noopener noreferrer">al colibrí</a> — separate site, on purpose.
-              </MarginNote>
-            )}
           </Margin>
         </Grid>
       </Inner>
@@ -358,9 +349,7 @@ function About({ t }) {
               At Queen's University he teaches AI, Ethics, and policy at the Smith School of Business and Department of Computing,
               designing more than twelve courses and evaluating over a thousand student projects.
               He is currently drafting the manuscript for the forthcoming book <em>Reality Technologies</em>.
-              {t.colibri === "footnote" && (
-                <span> He also writes poetry as <a className="colibri-link" href={COLIBRI_URL} target="_blank" rel="noopener noreferrer">al colibrí</a>.</span>
-              )}
+              <span> He also writes poetry as <a className="colibri-link" href={COLIBRI_URL} target="_blank" rel="noopener noreferrer">al colibrí</a>.</span>
             </p>
 
             <h2 className="section-head section-head-spaced">
@@ -399,11 +388,6 @@ function About({ t }) {
             <MarginNote tag="By the numbers">
               $2M+ supported in grant-funded research · 10,000+ downloads of Responsible AI media · 35+ public and academic presentations · 1,000+ student projects evaluated
             </MarginNote>
-            {t.colibri === "surfaced" && (
-              <MarginNote tag="Other practice">
-                Writes poetry as <a className="colibri-link" href={COLIBRI_URL} target="_blank" rel="noopener noreferrer">al colibrí</a>. The art does not need to explain itself.
-              </MarginNote>
-            )}
           </Margin>
         </Grid>
       </Inner>
@@ -658,20 +642,6 @@ function Footer() {
 // App
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "mode": "dark",
-  "palette": "warm",
-  "stripe": "on",
-  "display": "fraunces",
-  "marginalia": true,
-  "colibri": "footnote",
-  "namestyle": "letterpress",
-  "jstyle": "fix1",
-  "uifont": "jetbrains",
-  "bodyfont": "source-serif",
-  "navstyle": "grouped"
-}/*EDITMODE-END*/;
-
 function NotFound() {
   return (
     <article className="page page-notfound">
@@ -688,24 +658,10 @@ function NotFound() {
 }
 
 function App() {
-  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const t = { marginalia: true };
   // ponytail: every route is its own prerendered document and links are plain
   // anchors, so the page is fixed for the life of the document.
   const page = PAGE_FROM_PATH(window.__INITIAL_PAGE__ || window.location.pathname);
-
-  // Apply tweak attributes/vars at root
-  useEffect(() => {
-    const r = document.documentElement;
-    r.dataset.mode = t.mode;
-    r.dataset.palette = t.palette;
-    r.dataset.stripe = t.stripe;
-    r.dataset.display = t.display;
-    r.dataset.namestyle = t.namestyle;
-    r.dataset.jstyle = t.jstyle;
-    r.dataset.uifont = t.uifont;
-    r.dataset.bodyfont = t.bodyfont;
-    r.dataset.navstyle = t.navstyle;
-  }, [t.mode, t.palette, t.stripe, t.display, t.namestyle, t.jstyle, t.uifont, t.bodyfont, t.navstyle]);
 
   const section = page.split("/")[0];
   const PageEl = {
@@ -721,61 +677,16 @@ function App() {
 
   return (
     <div className="site" data-page={section} data-subpage={page}>
-      <Header page={page} t={t} />
+      <Header page={page} />
       <main id="main-content" className="site-main"><PageEl t={t} /></main>
       <Footer />
 
-      <TweaksPanel>
-        <TweakSection label="Mode" />
-        <TweakRadio label="Ground" value={t.mode}
-                    options={["dark", "paper"]}
-                    onChange={(v) => setTweak("mode", v)} />
-        <TweakRadio label="Palette" value={t.palette}
-                    options={["warm", "cool"]}
-                    onChange={(v) => setTweak("palette", v)} />
-        <TweakSection label="Architecture" />
-        <TweakRadio label="Nav" value={t.navstyle}
-                    options={["grouped", "flat"]}
-                    onChange={(v) => setTweak("navstyle", v)} />
-        <TweakSection label="Shell" />
-        <TweakRadio label="Header stripe" value={t.stripe}
-                    options={["on", "off"]}
-                    onChange={(v) => setTweak("stripe", v)} />
-        <TweakSection label="Typography — the J" />
-        <TweakSelect label="J treatment" value={t.jstyle}
-                     options={[
-                       {value: "fix1", label: "Fix 1 — WONK off (default)"},
-                       {value: "fix2", label: "Fix 2 — SOFT 30, crisper"},
-                       {value: "fix3", label: "Fix 3 — roman, upright J"}
-                     ]}
-                     onChange={(v) => setTweak("jstyle", v)} />
-        <TweakSection label="Type system" />
-        <TweakRadio label="UI font" value={t.uifont}
-                    options={["jetbrains", "bricolage"]}
-                    onChange={(v) => setTweak("uifont", v)} />
-        <TweakRadio label="Body serif" value={t.bodyfont}
-                    options={["source-serif", "newsreader"]}
-                    onChange={(v) => setTweak("bodyfont", v)} />
-        <TweakRadio label="Display face" value={t.display}
-                    options={["fraunces", "modern", "humanist"]}
-                    onChange={(v) => setTweak("display", v)} />
-        <TweakRadio label="Name style" value={t.namestyle}
-                    options={["letterpress", "clean"]}
-                    onChange={(v) => setTweak("namestyle", v)} />
-        <TweakSection label="Layout" />
-        <TweakToggle label="Marginalia" value={t.marginalia}
-                     onChange={(v) => setTweak("marginalia", v)} />
-        <TweakSection label="al colibrí link" />
-        <TweakRadio label="Prominence" value={t.colibri}
-                    options={["footnote", "surfaced", "off"]}
-                    onChange={(v) => setTweak("colibri", v)} />
-      </TweaksPanel>
     </div>
   );
 }
 
 // Export components so the print build can render them stacked.
-Object.assign(window, { App, Home, About, Speaking, Contact, Footer, Header, TWEAK_DEFAULTS });
+Object.assign(window, { App, Home, About, Speaking, Contact, Footer, Header });
 
 if (!window.__PRINT_MODE) {
   const root = document.getElementById("root");
